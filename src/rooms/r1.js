@@ -4,7 +4,7 @@ import { EMBLEMS, BASINS, EMBLEM_NAMES, WELL_ORDER, WELL_GOAL } from '../puzzles
 const U = .075, F = -Math.PI / 2;
 export default {
   id: 1, file: 'r1', groups: ['A'], floor: 'stone', probe: [0, 2.6, 1.7], exposure: 1.5, spec: 7, env: 1, fill: { rest: .2, basins: .75, gate: .6, tombs: .4 }, fov: { tombs: 60, basins: 50 },
-  spawn: { 0: [.1, .8, 0], 2: [0, 9.6, Math.PI] },
+  spawn: { 0: [-.6, .42, -.27, -.19], 2: [0, 9.6, Math.PI] },
   walk: [{ r: [-4.4, .35, 4.4, 10.15] }],
   solid: [...[-2.25, 2.25].flatMap(x => [3, 7.5].map(y => ({ c: [x, y, .42] }))), { c: [0, 5.25, 1.18] }, { r: [-4.75, 3.5, -3.6, 7.3] }, { r: [-3.85, 9.7, -3.25, 10.4] }, { r: [.1, 1.1, 1.0, 1.6] }, { c: [1.36, .5, .38] }, { c: [2.08, .46, .34] }, { r: [1.4, 9.25, 2.0, 9.75] }, { r: [2.16, 9.42, 3.28, 10.5] }, { r: [-2.4, .0, -1.0, 1.0] }],
   setup(R) {
@@ -18,7 +18,7 @@ export default {
     scene.fog = new THREE.FogExp2(0x0a1216, .035);
     const wp = R.water(new THREE.CircleGeometry(.79, 48).rotateX(F), { color: 0x062a2a, emissive: 0x031c1a, repeat: 1.4, opacity: .93 }); wp.position.set(0, .3, -5.25); scene.add(wp);
     // Laterne
-    const lantern = $('lantern'), home = lantern.position.clone(), fl = R.flame(.032, 0xffa850, { power: 1.6 }); $('lantern_flame').add(fl); const halo = R.glow(.34, 0xff8a30, .10); $('lantern_flame').add(halo);
+    const lantern = $('lantern'), home = lantern.position.setY(.848).clone(), fl = R.flame(.032, 0xffa850, { power: 1.6 }); $('lantern_flame').add(fl); const halo = R.glow(.34, 0xff8a30, .10); $('lantern_flame').add(halo);
     lantern.traverse(c => { if (c.isMesh) c.castShadow = false; });
     const wallOut = [0, 1, 2, 3].map(i => new THREE.Vector3(0, 0, 1).applyQuaternion($(`hook_${i}`).getWorldQuaternion(new THREE.Quaternion())).multiplyScalar(.10)); let carried = false; const tmp = new THREE.Vector3(), cam = R.core.camera;
     M.softClamp(lantern, .22); const look = new THREE.Vector3(), side = new THREE.Vector3(), feel = new THREE.Raycaster(); feel.far = 2.4; let hidden = false, gap = 2.4, room = 2.4, feelT = 0;
@@ -27,8 +27,8 @@ export default {
       if (carried) { tmp.set(-.46, -.36, -.78).applyQuaternion(cam.quaternion).add(cam.position); lantern.position.lerp(tmp, Math.min(1, dt * 14)); lantern.rotation.set(0, cam.rotation.y, Math.sin(t * 2.2) * .03); }
       if (near !== hidden) { hidden = near; lantern.visible = !near; }
       if (near) { const d = look.distanceTo(cam.position); side.set(-1, 0, 0).applyQuaternion(cam.quaternion); lamp.position.lerpVectors(cam.position, look, focus === 'gate' ? 0 : .28).addScaledVector(side, d * (focus === 'gate' ? .62 : .3)); lamp.position.y += d * (focus === 'gate' ? .5 : .24); bounce.position.copy(cam.position); lamp.intensity = 2.3 * d * d * fk; }
-      else { $('lantern_flame').getWorldPosition(tmp); lamp.position.copy(tmp); bounce.position.copy(tmp).y += .35; if (hung) lamp.position.add(wallOut[at]); if (carried) lamp.position.y += .10; if (carried && (feelT -= dt) < 0) { feelT = .12; feel.ray.origin.copy(cam.position); feel.ray.direction.set(0, 0, -1).applyQuaternion(cam.quaternion); gap = feel.intersectObjects(R.statics, false)[0]?.distance ?? 2.4; } room += (gap - room) * Math.min(1, dt * 4); // dicht vor einer Wand blendet die Laterne nicht
-        lamp.intensity = (carried ? 9 * Math.min(1, .28 + .72 * (room / 2.4) ** 1.5) : hung ? 2.8 : 6) * fk; }
+      else { $('lantern_flame').getWorldPosition(tmp); lamp.position.copy(tmp); bounce.position.copy(tmp).y += .35; if (hung) lamp.position.add(wallOut[at]); if (carried) lamp.position.y += .10; if (!carried && !hung) lamp.position.y += .16; if (carried && (feelT -= dt) < 0) { feelT = .12; feel.ray.origin.copy(cam.position); feel.ray.direction.set(0, 0, -1).applyQuaternion(cam.quaternion); gap = feel.intersectObjects(R.statics, false)[0]?.distance ?? 2.4; } room += (gap - room) * Math.min(1, dt * 4); // dicht vor einer Wand blendet die Laterne nicht
+        lamp.intensity = (carried ? 9 * Math.min(1, .28 + .72 * (room / 2.4) ** 1.5) : hung ? 2.8 : 2.2) * fk; }
       if (carried) lamp.shadow.needsUpdate = R.core.q.shadows > 0;
     });
     R.hot('lantern', { label: 'Laterne nehmen', enabled: () => !carried, use: () => R.act('lantern', { to: 'carry' }), prio: .3, any: [0, 1, 2, 3].map(i => `relief_${i}`) });

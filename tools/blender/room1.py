@@ -110,7 +110,7 @@ for i, (p, rz, side) in enumerate((((-4.74, 1.55, 1.45), math.pi / 2, 1), ((-4.7
     for dx, dz, w, h in ((0, .50, 1.38, .1), (0, -.50, 1.38, .1), (.66, 0, .1, .92), (-.66, 0, .1, .92)): o = box('r_rahmen', (w, .13, h), (0, 0, 0), CUT, bevel=.02); o.matrix_world = M @ Matrix.Translation((dx, 0, dz))
     hx = side * .98; pts = [M @ Vector(v) for v in ((hx, .05, .62), (hx, -.16, .66), (hx, -.27, .60), (hx, -.29, .50), (hx, -.24, .47))]; tube('haken', curve(pts, 16), .014, S['iron'], seg=8); empty(f'hook_{i}', M @ Vector((hx, -.26, .49)), (0, 0, rz))
 # ---------------- Laterne (selbst gebaut)
-L = group('lantern', (.55, 1.35, .47)); z = -.36
+L = group('lantern', (.55, 1.35, .848)); z = -.36 # Ursprung am Griff, der Boden steht auf der Truhe
 for a, b, c in ((.10, .03, 0), (.085, .02, .03)): cyl('l_boden', a, b, (0, 0, z + c), S['darkbrass'], 24, 'dyn', parent=L)
 for k in range(6): a = k * math.pi / 3; cyl('l_stab', .006, .2, (.082 * math.cos(a), .082 * math.sin(a), z + .14), S['darkbrass'], 8, 'dyn', parent=L)
 lathe('l_dach', [(.10, .24), (.105, .25), (.075, .28), (.045, .30), (.045, .33), (.055, .335), (.02, .36), (0, .362)], (0, 0, z), S['darkbrass'], 24, 'dyn', parent=L)
