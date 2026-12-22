@@ -1,0 +1,26 @@
+// Holzschnittartige Bildtafeln als SVG (Oberfläche und Textur im Raum)
+const moon = (x, y, r = 26) => `<path d="M${x + r * .5} ${y - r}A${r} ${r} 0 1 0 ${x + r * .5} ${y + r}A${r * 1.25} ${r * 1.25} 0 0 1 ${x + r * .5} ${y - r}Z" fill="currentColor"/>`;
+const rays = (x, y, a, b, n = 12) => Array.from({ length: n }, (_, i) => { const t = i * 2 * Math.PI / n; return `M${x + a * Math.cos(t)} ${y + a * Math.sin(t)}L${x + b * Math.cos(t)} ${y + b * Math.sin(t)}`; }).join('');
+const waves = (y0, n = 5, w = 300, x0 = 0) => Array.from({ length: n }, (_, k) => `M${x0} ${y0 + k * 13}` + Array.from({ length: Math.round(w / 30) }, (_, i) => `q7.5 ${k % 2 ? 9 : -9} 15 0t15 0`).join('')).join('');
+const hatch = (x, y, w, h, s = 7) => Array.from({ length: Math.floor(h / s) }, (_, i) => `M${x} ${y + i * s}h${w}`).join('');
+const gate = (x, open) => `<path d="M${x} 200V90a45 45 0 0 1 90 0V200M${x - 10} 200V88a55 55 0 0 1 110 0V200"/>` + (open ? `<path d="M${x} 90L${x - 0} 200M${x + 90} 90V200" /><path d="M${x + 6} 200V92a39 39 0 0 1 78 0V200Z" fill="currentColor" opacity=".9"/><path d="M${x} 60L${x - 30} 74V214L${x} 200M${x + 90} 60L${x + 120} 74V214L${x + 90} 200"/>` : `<path d="M${x + 45} 46V200M${x + 15} 70V200M${x + 75} 70V200M${x} 110H${x + 90}M${x} 155H${x + 90}"/><circle cx="${x + 37}" cy="135" r="3"/><circle cx="${x + 53}" cy="135" r="3"/>`);
+const flower = (x, open) => `<path d="M${x} 215C${x - 6} 180 ${x + 5} 160 ${x} 128M${x} 190q-26 -4 -34 -24q26 0 34 24M${x} 176q24 -6 32 -26q-24 2 -32 26"/>` + (open ? Array.from({ length: 7 }, (_, i) => `<ellipse cx="${x}" cy="94" rx="10" ry="27" transform="rotate(${i * 360 / 7} ${x} 118)"/>`).join('') + `<circle cx="${x}" cy="118" r="9" fill="currentColor"/>` : `<path d="M${x} 128q-22 -20 0 -56q22 36 0 56M${x - 6} 126q-14 -22 6 -54M${x + 6} 126q14 -22 -6 -54"/>`);
+const sleeper = (x, y) => `<path d="M${x} ${y}h120M${x + 4} ${y}q4 -24 34 -20q46 -10 78 20"/><circle cx="${x + 16}" cy="${y - 20}" r="12"/><path d="M${x + 10} ${y - 19}q3 3 6 0M${x + 52} ${y - 42}h12l-12 14h12M${x + 72} ${y - 62}h15l-15 17h15"/>`;
+const wrap = (b, w = 300) => `<svg class="pic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 230" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+export const PICS = {
+  mondwasser: wrap(`${moon(145, 58)}<path d="${rays(148, 58, 38, 50)}"/><path d="${waves(142, 7)}"/><path d="M130 150h36M136 164h24M142 178h12" stroke-width="4"/>`),
+  mondstein: wrap(`${moon(70, 56)}<path d="M20 206H280M150 206L142 110L172 66L212 92L222 206M172 66L180 130L222 150M142 110L180 130L176 206"/><path d="${hatch(184, 140, 34, 62)}"/><path d="M40 214h40M96 212h30M236 214h44"/>`),
+  tore: wrap(`${gate(40, true)}<path d="M176 30V215" stroke-dasharray="3 7"/>${gate(222, false)}<path d="M0 200H340"/>`, 340),
+  blume: wrap(`${moon(40, 46, 18)}${flower(90, true)}<path d="M160 24V215" stroke-dasharray="3 7"/><circle cx="286" cy="46" r="15"/><path d="${rays(286, 46, 21, 30, 10)}"/>${flower(228, false)}<path d="M10 215H310"/>`, 320),
+  licht: wrap(`<path d="M52 212q-20 -36 6 -62q-2 20 10 26q-4 -46 26 -74q-6 34 14 48q8 -8 6 -20q26 40 0 82Z"/><path d="M40 214h90M50 222h70"/><path d="M170 24V215" stroke-dasharray="3 7"/>${moon(262, 48, 22)}<path d="M240 82L206 200M262 86V200M284 82L318 200"/><path d="M200 206q30 -14 62 0q32 -14 62 0v10q-30 -12 -62 0q-32 -12 -62 0Z"/><path d="M84 96V74M58 108L44 90M112 108L126 90"/>`, 340),
+  meister: wrap(`${sleeper(10, 190)}<path d="M44 80V52M34 52h20M34 52v10M54 52v10"/><path d="M150 24V215M300 24V215" stroke-dasharray="3 7"/><path d="M190 200V100a35 35 0 0 1 70 0V200ZM176 200h98"/><path d="M204 112h42M210 126h30M206 140h38"/><circle cx="380" cy="86" r="17"/><path d="M356 200L364 116Q380 100 396 116L404 200ZM418 64V200M408 64h20M408 64v11M428 64v11M322 150h34M322 150v26h34v-26M328 159h22M328 167h16"/>`, 450),
+  zeichnung: wrap(`${moon(42, 40, 17)}<path d="${waves(24, 4, 60, 96)}"/><path d="M196 60L190 34L206 16L226 26L232 60Z M206 16L210 40L232 44"/><path d="M262 60V34a15 15 0 0 1 30 0V60M262 34L250 40V68L262 60M292 34L304 40V68L292 60"/><circle cx="165" cy="150" r="66"/><circle cx="165" cy="150" r="42"/><path d="${rays(165, 150, 42, 66, 12)}"/><path d="M130 150q17 -8 35 0t35 0"/>`, 330),
+};
+// Die Zeichnung, verteilt auf drei Gläser (240x240). Erst übereinander ergibt sie ein Bild.
+const ring12 = k => Array.from({ length: 12 }, (_, i) => i).filter(i => i % 3 === k).map(i => { const a = i * Math.PI / 6 + Math.PI / 12, c = Math.cos(a), s = Math.sin(a); return `M${120 + 42 * c} ${158 + 42 * s}L${120 + 66 * c} ${158 + 66 * s}`; }).join('');
+const layer = b => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+export const LAYERS = [
+  layer(`${moon(38, 48, 17)}<circle cx="120" cy="158" r="66"/><path d="${ring12(0)}M184 72V44a14 14 0 0 1 14 -14M184 44L172 50V78L184 72"/>`),
+  layer(`<path d="${waves(34, 4, 45, 68)}"/><circle cx="120" cy="158" r="42"/><path d="${ring12(1)}M136 72L130 46L145 28L165 38L170 72ZM145 28L149 52L170 56"/>`),
+  layer(`<path d="${ring12(2)}M198 30a14 14 0 0 1 14 14V72M212 44L224 50V78L212 72M130 46L149 52L146 72M92 158q14 -8 28 0t28 0M100 170q10 -6 20 0t20 0"/>`),
+];

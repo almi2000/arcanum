@@ -1,2 +1,8 @@
 dist/
 arcanum-v*.zip
+node_modules/
+.cache/
+tests/shots/
+__pycache__/
+*.blend
+*.blend1

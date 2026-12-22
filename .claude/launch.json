@@ -1,11 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    {
-      "name": "arcanum",
-      "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8321"],
-      "port": 8321
-    }
+    { "name": "arcanum", "runtimeExecutable": "node", "runtimeArgs": ["server.js"], "port": 8321 }
   ]
 }

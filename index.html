@@ -1,98 +1,47 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arcanum — Entkomme dem Turm des Erzmagiers</title>
-  <meta name="description" content="Ein 3D-Fantasy-Escape-Room im Browser. Löse die Rätsel des Erzmagiers und entkomme seinem Turm." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>&#x1F5DD;</text></svg>" />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="premium.css" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./vendor/three/three.module.js",
-        "three/addons/": "./vendor/three/"
-      }
-    }
-  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Arcanum: Das letzte Licht</title>
+  <meta name="description" content="Ein schweres 3D-Escape-Adventure im Browser. Fünf Räume, zwanzig Rätsel, ein Name, den niemand aussprechen darf.">
+  <meta name="theme-color" content="#0b0d0e">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230b0d0e'/><path d='M50 10L18 62H82ZM50 62V90' fill='none' stroke='%23d9a85a' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/></svg>">
+  <link rel="preload" href="assets/fonts/cormorant.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/" } }</script>
 </head>
 <body>
-  <canvas id="scene"></canvas>
-
-  <!-- HUD -->
-  <div id="hud" class="hidden">
+  <canvas id="view" tabindex="-1"></canvas>
+  <div id="hud" hidden>
+    <p id="roomname" aria-live="polite"></p>
+    <div id="buttons">
+      <button data-b="book" title="Notizbuch (N)"><svg viewBox="0 0 24 24"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2ZM5 18a2 2 0 0 1 2-2h12M9 7h6M9 10h4"/></svg><span>Notizbuch</span></button>
+      <button data-b="sketch" title="Ansicht skizzieren (F)"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19ZM14 7l3 3M4 20h16"/></svg><span>Skizze</span></button>
+      <button data-b="hint" title="Hinweise (H)"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.7.7-1 1.5-1 2.5H9c0-1-.3-1.8-1-2.5A6 6 0 0 1 12 3Z"/></svg><span>Hinweise</span></button>
+      <button data-b="menu" title="Pause (Esc)"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><span>Pause</span></button>
+    </div>
+    <button id="back">Zurück</button>
     <div id="crosshair"></div>
-    <div id="hover-label"></div>
-    <div id="objective">
-      <span class="objective-title">Aufgabe</span>
-      <span id="objective-text">Du bist eingeschlossen. Finde selbst einen Weg hinaus.</span>
-    </div>
-    <div id="timer">00:00</div>
-    <div id="toast"></div>
-    <div id="inventory">
-      <div class="slot" id="slot-feuer" title="Feuerrune"><span>ᚠ</span></div>
-      <div class="slot" id="slot-mond" title="Mondrune"><span>ᛗ</span></div>
-      <div class="slot" id="slot-stern" title="Sternenrune"><span>ᛏ</span></div>
-      <div class="slot" id="slot-key" title="Messingschlüssel"><span>⚷</span></div>
-    </div>
+    <p id="label"></p>
+    <p id="toast" role="status"></p>
+    <p id="solved" role="status"></p>
+    <div id="inventory" aria-label="Inventar"></div>
+    <div id="stick" hidden><i></i></div>
   </div>
-
-  <!-- Lesepanel (Buch / Hinweise) -->
-  <div id="reading" class="hidden">
-    <div class="parchment">
-      <h2 id="reading-title"></h2>
-      <div id="reading-body"></div>
-      <p class="reading-hint">— klicke, um das Buch zu schließen —</p>
-    </div>
-  </div>
-
-  <!-- Titelbildschirm -->
-  <div id="title-screen">
-    <div class="title-inner">
-      <p class="title-kicker">Ein Kammerspiel in einem Zug</p>
+  <main id="title">
+    <div class="shade"></div>
+    <div class="inner">
       <h1>Arcanum</h1>
-      <p class="title-sub">Entkomme dem Turm des Erzmagiers</p>
-      <p class="title-story">
-        Der Erzmagier hat dich in seiner Studierkammer eingeschlossen,
-        während er „nur kurz etwas Schwefel holen“ wollte. Das war vor drei Stunden.
-        Die Tür ist versiegelt, die Fenster zu schmal — aber ein Turm voller Magie
-        ist auch ein Turm voller Schlupflöcher.
-      </p>
-      <button id="start-btn">Die Kammer betreten</button>
-      <p class="title-controls"><b>WASD/Stick</b> bewegen &nbsp;·&nbsp; <b>Maus/Touch</b> umsehen &nbsp;·&nbsp; <b>Klick/Tap</b> benutzen</p>
-      <p class="title-note">Desktop und Handy spielbar</p>
+      <p class="sub">Das letzte Licht</p>
+      <p class="lead">Seit sieben Jahren steht der Turm dunkel. Gestern Nacht brannte oben wieder Licht, und jemand hat dir geschrieben.</p>
+      <div class="actions"></div>
+      <p class="facts">Fünf Räume, zwanzig schwere Rätsel, zwei Enden. Kopfhörer lohnen sich. Papier und Stift auch.</p>
     </div>
-  </div>
-
-  <!-- Pause -->
-  <div id="pause-screen" class="hidden">
-    <div class="title-inner">
-      <h1 class="small">Innehalten</h1>
-      <p class="title-sub">Die Zeit im Turm läuft weiter …</p>
-      <button id="resume-btn">Weiter</button>
-    </div>
-  </div>
-
-  <!-- Sieg -->
-  <div id="win-screen" class="hidden">
-    <div class="title-inner">
-      <p class="title-kicker">Die Schwelle ist überschritten</p>
-      <h1>Entkommen</h1>
-      <p class="title-sub">Du bist dem Erzmagier entwischt in</p>
-      <p id="win-time">00:00</p>
-      <p class="title-story">
-        Hinter dir verklingt das Murren des Turms. Irgendwo oben flucht jemand
-        sehr Altes, sehr Mächtiges — und sucht seinen Messingschlüssel.
-      </p>
-      <button id="again-btn">Weiter zu Raum II</button>
-    </div>
-  </div>
-
-  <div id="vignette"></div>
-  <div id="grain"></div>
-
-  <script type="module" src="boot.js"></script>
-<noscript><div class="noscript-message">Arcanum benötigt JavaScript. Bitte aktiviere es, um den Turm zu betreten.</div></noscript>
+  </main>
+  <div id="loading"><p>Der Turm öffnet sich</p><b><i></i></b></div>
+  <div id="layer"></div>
+  <script type="module" src="src/main.js"></script>
+  <noscript><p class="noscript">Arcanum braucht JavaScript.</p></noscript>
 </body>
 </html>
